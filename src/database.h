@@ -7,7 +7,8 @@
 
 using namespace std;
 
-struct FileRecord {
+struct FileRecord 
+{
     int id;
     string name;
     string path;
@@ -15,7 +16,8 @@ struct FileRecord {
     long long date;
 };
 
-class DatabaseManager {
+class DatabaseManager 
+{
 public:
     DatabaseManager();
     ~DatabaseManager();

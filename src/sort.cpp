@@ -50,31 +50,38 @@ void merge(vector<FileRecord>& files, int left, int middle, int right, const str
             shouldTakeLeft = leftPart[i].date <= rightPart[j].date;
         }
 
-        if (shouldTakeLeft) {
+        if (shouldTakeLeft) 
+        {
             files[k] = leftPart[i];
             i++;
-        } else {
+        } 
+        else 
+        {
             files[k] = rightPart[j];
             j++;
         }
         k++;
     }
 
-    while (i < leftSize) {
+    while (i < leftSize) 
+    {
         files[k] = leftPart[i];
         i++;
         k++;
     }
 
-    while (j < rightSize) {
+    while (j < rightSize) 
+    {
         files[k] = rightPart[j];
         j++;
         k++;
     }
 }
 
-void mergeSortByField(vector<FileRecord>& files, int left, int right, const string& field) {
-    if (left >= right) {
+void mergeSortByField(vector<FileRecord>& files, int left, int right, const string& field) 
+{
+    if (left >= right) 
+    {
         return;
     }
 
@@ -84,26 +91,36 @@ void mergeSortByField(vector<FileRecord>& files, int left, int right, const stri
     merge(files, left, middle, right, field);
 }
 
-string sortWithAlgorithm(vector<FileRecord> files, const string& sortType) {
-    if (files.empty()) {
+string sortWithAlgorithm(vector<FileRecord> files, const string& sortType) 
+{
+    if (files.empty()) 
+    {
         return "Database is empty. Load files first.";
     }
 
     string field;
-    if (sortType == "name") {
+    if (sortType == "name") 
+    {
         field = "name";
-    } else if (sortType == "size") {
+    } 
+    else if (sortType == "size") 
+    {
         field = "size";
-    } else if (sortType == "date") {
+    } 
+    else if (sortType == "date") 
+    {
         field = "date";
-    } else {
+    } 
+    else 
+    {
         return "Invalid sort type. Use: size, name, or date.";
     }
 
     mergeSortByField(files, 0, files.size() - 1, field);
 
     string result;
-    for (const FileRecord& file : files) {
+    for (const FileRecord& file : files) 
+    {
         result += file.name;
         result += " | ";
         result += to_string(file.size);
