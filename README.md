@@ -2,15 +2,15 @@
 
 // C++ Backend:
 - C++ compiler (g++ with C++17 support)
-- SQLite3 development libraries (sqlite3.h and libsqlite3)
+- NO external dependencies (file-based storage only)
 
 // Python GUI:
 - Python 3.x
 - tkinter (usually bundled with Python)
 
-// Build Command (DLL):
+// Build Command (DLL) - CORRECT VERSION:
 ```bash
-g++ -shared -o build/libapp.dll src/*.cpp -std=c++17 -lsqlite3
+g++ -shared -o build/libapp.dll src/*.cpp -std=c++17
 ```
 
 // Usage:
@@ -21,29 +21,17 @@ g++ -shared -o build/libapp.dll src/*.cpp -std=c++17 -lsqlite3
 // Project Structure
 
 - src/
-  - main.cpp
   - api.cpp (DLL C interface)
-  - database.cpp / database.h (storage only - SELECT only)
+  - fileinfo.h (FileInfo struct definition)
+  - file_storage.cpp / file_storage.h (file-based persistence to data/files.txt)
   - search.cpp / search.h (string matching algorithm)
   - sort.cpp / sort.h (merge sort algorithm)
-  - traversal.cpp / traversal.h (file loading)
-  - duplicate.cpp / duplicate.h (duplicate detection)
+  - traversal.cpp / traversal.h (file loading via DFS)
+  - duplicate.cpp / duplicate.h (duplicate detection via content hash)
 - build/
   - libapp.dll (compiled DLL)
 - gui/
-  - gui.py
+  - gui.py (unchanged - Tkinter GUI)
 - data/
-  - files.db
+  - files.txt (auto-created on first load, plain text format)
 - README.md
-
-// Database Schema
-
-```sql
-CREATE TABLE IF NOT EXISTS FILES(
-ID INTEGER PRIMARY KEY AUTOINCREMENT,
-NAME TEXT,
-PATH TEXT UNIQUE,
-SIZE INTEGER,
-DATE INTEGER
-);
-```

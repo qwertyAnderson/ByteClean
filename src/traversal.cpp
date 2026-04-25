@@ -16,20 +16,18 @@ static long long toUnixTimestamp(const fs::file_time_type& fileTime)
     return static_cast<long long>(chrono::system_clock::to_time_t(systemTime));
 }
 
-bool loadFilesFromFolder(const string& folderPath, DatabaseManager& dbManager) 
+vector<FileInfo> loadFilesFromFolder(const string& folderPath) 
 {
+    vector<FileInfo> result;
     fs::path rootPath(folderPath);
 
     if (!fs::exists(rootPath) || !fs::is_directory(rootPath)) 
     {
-        return false;
+        return result;
     }
 
     vector<fs::path> stack;
     stack.push_back(rootPath);
-
-    int loadedCount = 0;
-    int skippedCount = 0;
 
     while (!stack.empty()) 
     {
@@ -54,27 +52,21 @@ bool loadFilesFromFolder(const string& folderPath, DatabaseManager& dbManager)
                 } 
                 else if (entry.is_regular_file()) 
                 {
-                    string name = entry.path().filename().string();
-                    string fullPath = entry.path().string();
-                    long long size = static_cast<long long>(entry.file_size());
-                    long long date = toUnixTimestamp(entry.last_write_time());
+                    FileInfo info;
+                    info.name = entry.path().filename().string();
+                    info.path = entry.path().string();
+                    info.size = static_cast<long long>(entry.file_size());
+                    info.modifiedTime = toUnixTimestamp(entry.last_write_time());
 
-                    if (dbManager.insertFile(name, fullPath, size, date)) 
-                    {
-                        loadedCount++;
-                    }
-                    else 
-                    {
-                        skippedCount++;
-                    }
+                    result.push_back(info);
                 }
             } 
             catch (const exception&) 
             {
-                skippedCount++;
+                continue;
             }
         }
     }
 
-    return true;
+    return result;
 }

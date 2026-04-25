@@ -1,9 +1,9 @@
 #pragma once
 
-#include "database.h"
+#include "fileinfo.h"
 #include <string>
 #include <vector>
 
 using namespace std;
 
-string searchWithAlgorithm(const vector<FileRecord>& files, const string& keyword);
+string searchWithAlgorithm(const vector<FileInfo>& files, const string& keyword);

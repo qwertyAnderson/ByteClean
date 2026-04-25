@@ -1,9 +1,9 @@
 #pragma once
 
 #include <string>
-
-#include "database.h"
+#include <vector>
+#include "fileinfo.h"
 
 using namespace std;
 
-bool loadFilesFromFolder(const string& folderPath, DatabaseManager& dbManager);
+vector<FileInfo> loadFilesFromFolder(const string& folderPath);

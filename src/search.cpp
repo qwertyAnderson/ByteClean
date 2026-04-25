@@ -1,13 +1,14 @@
 #include "search.h"
-#include <string>
-#include <vector>
-#include <ctime>
+
 #include <sstream>
 #include <iomanip>
+#include <ctime>
 
 using namespace std;
 
-static string formatDate(long long timestamp) 
+
+
+static string formatDate(long long timestamp)
 {
     time_t rawTime = static_cast<time_t>(timestamp);
     tm localTime = {};
@@ -15,34 +16,55 @@ static string formatDate(long long timestamp)
 
     ostringstream out;
     out << put_time(&localTime, "%Y-%m-%d %H:%M:%S");
+
     return out.str();
 }
 
-string searchWithAlgorithm(const vector<FileRecord>& files, const string& keyword) 
+
+static bool matchesKeyword(
+    const FileInfo& file,
+    const string& keyword)
 {
-    string result;
+    return file.name.find(keyword) != string::npos;
+}
+
+static void appendFileInfo(
+    ostringstream& out,
+    const FileInfo& file)
+{
+    out << file.name
+        << " | "
+        << file.size
+        << " | "
+        << formatDate(file.modifiedTime)
+        << " | "
+        << file.path
+        << "\n";
+}
+
+
+string searchWithAlgorithm(
+    const vector<FileInfo>& files,
+    const string& keyword)
+{
+    ostringstream result;
     int matchCount = 0;
 
-    for (const FileRecord& file : files) 
+    for (const auto& file : files)
     {
-        if (file.name.find(keyword) != string::npos) 
+        if (!matchesKeyword(file, keyword))
         {
-            result += file.name;
-            result += " | ";
-            result += to_string(file.size);
-            result += " | ";
-            result += file.path;
-            result += " | ";
-            result += formatDate(file.date);
-            result += "\n";
-            matchCount++;
+            continue;
         }
+
+        appendFileInfo(result, file);
+        matchCount++;
     }
 
-    if (matchCount == 0) 
+    if (matchCount == 0)
     {
         return "No matching files found.";
     }
 
-    return result;
+    return result.str();
 }

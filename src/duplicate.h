@@ -1,7 +1,9 @@
 #pragma once
 
 #include <string>
+#include <vector>
+#include "fileinfo.h"
 
-using namespace std;
+size_t fileContentHash(const std::string& filePath, bool& ok);
 
-size_t fileContentHash(const string& filePath, bool& ok);
+std::string buildDuplicateReport(const std::vector<FileInfo>& files);

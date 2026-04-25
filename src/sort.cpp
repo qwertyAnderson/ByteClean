@@ -4,8 +4,55 @@
 #include <ctime>
 #include <sstream>
 #include <iomanip>
+#include <cctype>
 
 using namespace std;
+
+bool naturalCompare(const string& a, const string& b) 
+{
+    int i = 0, j = 0;
+
+    while (i < a.size() && j < b.size()) 
+    {
+        if (isdigit(a[i]) && isdigit(b[j])) 
+        {
+            int num1 = 0;
+            int num2 = 0;
+
+            while (i < a.size() && isdigit(a[i])) 
+            {
+                num1 = num1 * 10 + (a[i] - '0');
+                i++;
+            }
+
+            while (j < b.size() && isdigit(b[j])) 
+            {
+                num2 = num2 * 10 + (b[j] - '0');
+                j++;
+            }
+
+            if (num1 != num2) 
+            {
+                return num1 < num2;
+            }
+        } 
+        else 
+        {
+            char c1 = tolower(a[i]);
+            char c2 = tolower(b[j]);
+
+            if (c1 != c2) 
+            {
+                return c1 < c2;
+            }
+
+            i++;
+            j++;
+        }
+    }
+
+    return a.size() < b.size();
+}
 
 static string formatDate(long long timestamp) 
 {
@@ -18,13 +65,13 @@ static string formatDate(long long timestamp)
     return out.str();
 }
 
-void merge(vector<FileRecord>& files, int left, int middle, int right, const string& field) 
+void merge(vector<FileInfo>& files, int left, int middle, int right, const string& field) 
 {
     int leftSize = middle - left + 1;
     int rightSize = right - middle;
 
-    vector<FileRecord> leftPart(leftSize);
-    vector<FileRecord> rightPart(rightSize);
+    vector<FileInfo> leftPart(leftSize);
+    vector<FileInfo> rightPart(rightSize);
 
     for (int i = 0; i < leftSize; i++) 
     {
@@ -42,12 +89,17 @@ void merge(vector<FileRecord>& files, int left, int middle, int right, const str
     {
         bool shouldTakeLeft = false;
 
-        if (field == "name") {
-            shouldTakeLeft = leftPart[i].name <= rightPart[j].name;
-        } else if (field == "size") {
+        if (field == "name") 
+        {
+            shouldTakeLeft = naturalCompare(leftPart[i].name, rightPart[j].name);
+        } 
+        else if (field == "size") 
+        {
             shouldTakeLeft = leftPart[i].size <= rightPart[j].size;
-        } else if (field == "date") {
-            shouldTakeLeft = leftPart[i].date <= rightPart[j].date;
+        } 
+        else if (field == "date") 
+        {
+            shouldTakeLeft = leftPart[i].modifiedTime <= rightPart[j].modifiedTime;
         }
 
         if (shouldTakeLeft) 
@@ -78,7 +130,7 @@ void merge(vector<FileRecord>& files, int left, int middle, int right, const str
     }
 }
 
-void mergeSortByField(vector<FileRecord>& files, int left, int right, const string& field) 
+void mergeSortByField(vector<FileInfo>& files, int left, int right, const string& field) 
 {
     if (left >= right) 
     {
@@ -86,12 +138,14 @@ void mergeSortByField(vector<FileRecord>& files, int left, int right, const stri
     }
 
     int middle = left + (right - left) / 2;
+
     mergeSortByField(files, left, middle, field);
     mergeSortByField(files, middle + 1, right, field);
+
     merge(files, left, middle, right, field);
 }
 
-string sortWithAlgorithm(vector<FileRecord> files, const string& sortType) 
+string sortWithAlgorithm(vector<FileInfo> files, const string& sortType) 
 {
     if (files.empty()) 
     {
@@ -99,6 +153,7 @@ string sortWithAlgorithm(vector<FileRecord> files, const string& sortType)
     }
 
     string field;
+
     if (sortType == "name") 
     {
         field = "name";
@@ -119,15 +174,16 @@ string sortWithAlgorithm(vector<FileRecord> files, const string& sortType)
     mergeSortByField(files, 0, files.size() - 1, field);
 
     string result;
-    for (const FileRecord& file : files) 
+
+    for (const FileInfo& file : files) 
     {
         result += file.name;
         result += " | ";
         result += to_string(file.size);
         result += " | ";
-        result += file.path;
+        result += formatDate(file.modifiedTime);
         result += " | ";
-        result += formatDate(file.date);
+        result += file.path;
         result += "\n";
     }
 
