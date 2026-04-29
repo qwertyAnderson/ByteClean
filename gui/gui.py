@@ -4,7 +4,11 @@ import tkinter as tk
 from tkinter import filedialog, ttk
 
 
-# ============= DLL LOADING =============
+# ENSURE WORKING DIRECTORY IS PROJECT ROOT
+project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.chdir(project_root)
+
+# DLL LOADING 
 
 dll_path = None
 base_dir = os.path.dirname(os.path.abspath(__file__))
@@ -35,7 +39,7 @@ if dll_path:
     lib.find_duplicates.restype = ctypes.c_char_p
 
 
-# ============= COLOR PALETTE =============
+# COLOR PALETTE 
 
 BG_DARK = "#00393c"
 BG_DARK_ALT = "#073238"
@@ -48,19 +52,19 @@ TEXT_LIGHT = "#666666"
 BORDER_LIGHT = "#e0e0e0"
 
 
-# ============= ROOT WINDOW =============
+#  ROOT WINDOW 
 
 root = tk.Tk()
-root.title("ByteClean")
-root.geometry("1400x800")
+root.title("ByteClean" )
+root.geometry( "1400x800")
 root.configure(bg=BG_DARK)
-root.resizable(True, True)
+root.resizable(True, True )
 root.option_add(
     "*TCombobox*Listbox.font",
-    ("Segoe UI", 14, "bold")
+    ( "Segoe UI", 14, "bold")
 )
 
-# ============= MAIN LAYOUT =============
+# MAIN LAYOUT
 
 main_container = tk.Frame(root, bg=BG_DARK)
 main_container.pack(fill="both", expand=True)
@@ -68,7 +72,7 @@ main_container.grid_columnconfigure(1, weight=1)
 main_container.grid_rowconfigure(0, weight=1)
 
 
-# ============= SIDEBAR =============
+# SIDEBAR 
 
 sidebar = tk.Frame(main_container, bg=BG_DARK_ALT, width=300)
 sidebar.grid(row=0, column=0, sticky="ns", padx=0, pady=0)
@@ -76,13 +80,13 @@ sidebar.pack_propagate(False)
 sidebar.grid_propagate(False)
 
 
-# ============= RIGHT PANEL =============
+# RIGHT PANEL
 
 right_container = tk.Frame(main_container, bg=LIGHT_BG)
 right_container.grid(row=0, column=1, sticky="nsew", padx=20, pady=20)
 
 
-# ============= SIDEBAR: TITLE & LOGO =============
+#SIDEBAR: TITLE & LOGO 
 
 title_frame = tk.Frame(sidebar, bg=BG_DARK_ALT)
 title_frame.pack(fill="x", padx=20, pady=(8, 8))
@@ -115,13 +119,13 @@ subtitle = tk.Label(
 subtitle.pack(anchor="w", pady=(1, 0))
 
 
-# ============= DIVIDER =============
+#  DIVIDER 
 
 divider1 = tk.Frame(sidebar, bg=BG_TEAL, height=1)
 divider1.pack(fill="x", padx=15, pady=(6, 10))
 
 
-# ============= OUTPUT HELPER =============
+# OUTPUT HELPER
 
 def show_output(text):
     output_text.config(state=tk.NORMAL)
@@ -130,7 +134,7 @@ def show_output(text):
     output_text.config(state=tk.DISABLED)
 
 
-# ============= BACKEND FUNCTIONS =============
+#  BACKEND FUNCTIONS 
 
 def load_files():
     if not lib:
@@ -139,8 +143,19 @@ def load_files():
 
     folder = filedialog.askdirectory()
     if folder:
-        lib.load_files(folder.encode("utf-8"))
-        show_output(f" Loaded folder:\n\n{folder}\n")
+        try:
+            lib.load_files(folder.encode("utf-8"))
+            # Verify files.txt was created
+            if os.path.exists("data/files.txt"):
+                with open("data/files.txt", "r") as f:
+                    lines = len(f.readlines())
+                show_output(f"✅ Loaded folder:\n\n{folder}\n\n📊 Files indexed: {lines}")
+            else:
+                show_output(f"⚠️ Folder loaded but no files found:\n\n{folder}")
+        except Exception as e:
+            show_output(f"❌ Error: {str(e)}")
+    else:
+        show_output("❌ No folder selected")
 
 
 def display_files():
@@ -170,7 +185,7 @@ def search():
 
     keyword = search_entry.get().strip()
     if not keyword:
-        show_output("⚠ Please enter a keyword to search.")
+        show_output(" Please enter a keyword to search.")
         return
 
     result = lib.search_files(keyword.encode("utf-8"))
@@ -189,7 +204,7 @@ def sort_files():
     show_output(output_text_content)
 
 
-# ============= MODERN BUTTON CREATOR =============
+# MODERN BUTTON CREATOR 
 
 def create_modern_button(parent, text, command, icon=""):
     """Create a modern card-style button with teal background."""
@@ -236,7 +251,7 @@ def create_modern_button(parent, text, command, icon=""):
     return btn
 
 
-# ============= MAIN BUTTONS SECTION =============
+#  MAIN BUTTONS SECTION 
 
 buttons_section = tk.Frame(sidebar, bg=BG_DARK_ALT)
 buttons_section.pack(fill="x", padx=0, pady=(0, 10))
@@ -246,13 +261,13 @@ create_modern_button(buttons_section, "Display Files", display_files)
 create_modern_button(buttons_section, "Find Duplicates", find_duplicates)
 
 
-# ============= DIVIDER =============
+# DIVIDER 
 
 divider2 = tk.Frame(sidebar, bg=BG_TEAL, height=1)
 divider2.pack(fill="x", padx=15, pady=(10, 10))
 
 
-# ============= SEARCH SECTION =============
+#  SEARCH SECTION 
 
 search_label = tk.Label(
     sidebar,
@@ -275,16 +290,16 @@ search_entry = tk.Entry(
 )
 search_entry.pack(fill="x", padx=20, ipady=12)
 
-create_modern_button(sidebar, "Search", search, "🔍")
+create_modern_button(sidebar, "Search", search)
 
 
-# ============= DIVIDER =============
+#  DIVIDER 
 
 divider3 = tk.Frame(sidebar, bg=BG_TEAL, height=1)
 divider3.pack(fill="x", padx=15, pady=(10, 10))
 
 
-# ============= SORT SECTION =============
+#  SORT SECTION 
 
 sort_section = tk.Frame(sidebar, bg=BG_DARK_ALT)
 sort_section.pack(fill="x", padx=0, pady=(0, 0))
@@ -339,7 +354,7 @@ vacant_space = tk.Frame(sort_section, bg=BG_DARK_ALT, height=56)
 vacant_space.pack(fill="x", padx=0, pady=(8, 0))
 
 
-# ============= RIGHT PANEL: OUTPUT SECTION =============
+#  OUTPUT SECTION 
 
 # Header with title and icon
 output_header = tk.Frame(right_container, bg=LIGHT_BG)
@@ -402,6 +417,6 @@ output_text.pack(fill="both", expand=True)
 output_text.insert("1.0", "Welcome to ByteClean\n\nUse the buttons on the left to:\n• Load Files - Select a folder to analyze\n• Display Files - View all loaded files\n• Find Duplicates - Detect duplicate files\n• Search Files - Find files by name\n• Sort Files - Organize files by name, size, or date")
 
 
-# ============= MAINLOOP =============
+# MAINLOOP 
 
 root.mainloop()
